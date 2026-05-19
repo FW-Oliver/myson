@@ -1,0 +1,12 @@
+<p style="color: green"><%= notice %></p>
+
+<%= render @instrument %>
+
+<% if @instrument.image.attached? %>
+  <%= image_tag @instrument.image, width: 300 %>
+<% end %>
+
+<div>
+  <%= link_to "Edit this instrument", edit_instrument_path(@instrument) %> |
+  <%= link_to "Back to instruments", instruments_path %>
+</div>

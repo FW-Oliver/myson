@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  description: MyText
+  alternative_instruments: MyText
+  sets_belonging_to: MyText
+  tips_to_test: MyText
+  tips_to_clean: MyText
+  location: MyString
+
+two:
+  name: MyString
+  description: MyText
+  alternative_instruments: MyText
+  sets_belonging_to: MyText
+  tips_to_test: MyText
+  tips_to_clean: MyText
+  location: MyString

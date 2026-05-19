@@ -1,0 +1,249 @@
+<h1 class="mb-4">SPD Instrument Catalogue</h1>
+
+<div class="row mb-4">
+
+  <div class="col-md-6">
+
+    <%= form_with url: instruments_path,
+                  method: :get,
+                  local: true do |form| %>
+
+      <div class="input-group">
+
+        <%= form.text_field :search,
+            value: params[:search],
+            placeholder: "Search...",
+            class: "form-control" %>
+
+        <%= form.submit "Search",
+            class: "btn btn-dark" %>
+
+      </div>
+
+    <% end %>
+
+  </div>
+
+  <div class="col-md-6 text-end">
+
+    <%= link_to "New Instrument",
+        new_instrument_path,
+        class: "btn btn-primary" %>
+
+    <% if current_user.admin? %>
+
+      <%= link_to "Export CSV",
+          export_instruments_path,
+          class: "btn btn-success" %>
+
+    <% end %>
+
+  </div>
+
+</div>
+<% if current_user.admin? %>
+
+  <div class="card p-3 mb-4">
+
+    <%= form_with url: import_instruments_path,
+                  local: true,
+                  multipart: true do |form| %>
+
+      <div class="row align-items-center">
+
+        <div class="col-md-8">
+
+          <%= form.file_field :file,
+              class: "form-control",
+              id: "csv_file_input" %>
+
+        </div>
+
+        <div class="col-md-4">
+
+          <%= form.submit "Import CSV",
+              class: "btn btn-secondary",
+              id: "import_button",
+              disabled: true %>
+
+        </div>
+
+      </div>
+
+    <% end %>
+
+  </div>
+
+<% end %>
+
+
+<div class="table-responsive">
+
+  <table class="table table-hover table-bordered align-middle">
+
+    <thead class="table-dark">
+
+      <tr>
+
+        <th>Image</th>
+
+        <th>
+          <%= link_to "Name",
+              instruments_path(sort: "name"),
+              class: "text-white" %>
+        </th>
+
+        <th>
+          <%= link_to "Category",
+              instruments_path(sort: "category"),
+              class: "text-white" %>
+        </th>
+
+        <th>
+          <%= link_to "Type",
+              instruments_path(sort: "instrument_type"),
+              class: "text-white" %>
+        </th>
+
+        <th>
+          <%= link_to "Location",
+              instruments_path(sort: "location"),
+              class: "text-white" %>
+        </th>
+
+        <th>Status</th>
+
+        <th>Actions</th>
+
+      </tr>
+
+    </thead>
+
+    <tbody>
+
+      <% @instruments.each do |instrument| %>
+
+        <tr class="<%= 'table-danger' if instrument.is_missing %>">
+
+          <td width="100">
+
+            <% if instrument.image.attached? %>
+
+              <%= image_tag instrument.image,
+                  width: 80,
+                  class: "img-thumbnail" %>
+
+            <% end %>
+
+          </td>
+
+          <td>
+            <%= instrument.name %>
+          </td>
+
+          <td>
+            <%= instrument.category %>
+          </td>
+
+          <td>
+            <%= instrument.instrument_type %>
+          </td>
+
+          <td>
+
+            <% if instrument.location.present? %>
+
+              <span class="badge bg-success">
+                <%= instrument.location %>
+              </span>
+
+            <% else %>
+
+              <span class="badge bg-warning text-dark">
+                No Location
+              </span>
+
+            <% end %>
+
+          </td>
+
+          <td>
+
+            <% if instrument.is_missing %>
+
+              <span class="badge bg-danger">
+                Missing
+              </span>
+
+            <% elsif instrument.is_running_low %>
+
+              <span class="badge bg-warning text-dark">
+                Running Low
+              </span>
+
+            <% else %>
+
+              <span class="badge bg-success">
+                Available
+              </span>
+
+            <% end %>
+
+          </td>
+
+          <td>
+
+            <%= link_to "View",
+                instrument,
+                class: "btn btn-sm btn-info" %>
+
+            <%= link_to "Edit",
+                edit_instrument_path(instrument),
+                class: "btn btn-sm btn-primary" %>
+
+            <% if current_user.admin? %>
+
+              <%= link_to "Delete",
+                  instrument,
+                  data: {
+                    turbo_method: :delete,
+                    turbo_confirm: "Delete instrument?"
+                  },
+                  class: "btn btn-sm btn-danger" %>
+
+            <% end %>
+
+          </td>
+
+        </tr>
+
+      <% end %>
+
+<script>
+  document.addEventListener("turbo:load", function () {
+
+    const fileInput = document.getElementById("csv_file_input");
+    const importButton = document.getElementById("import_button");
+
+    if (fileInput && importButton) {
+
+      fileInput.addEventListener("change", function () {
+
+        if (fileInput.files.length > 0) {
+          importButton.disabled = false;
+        } else {
+          importButton.disabled = true;
+        }
+
+      });
+
+    }
+
+  });
+</script>
+
+    </tbody>
+
+  </table>
+
+</div>
