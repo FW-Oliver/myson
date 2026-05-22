@@ -78,12 +78,17 @@ class InstrumentsController < ApplicationController
               filename: "instruments-#{Date.today}.csv"
   end
 
-  def import
+def import
+  if params[:file].present?
     Instrument.import(params[:file])
 
     redirect_to instruments_path,
-                notice: "CSV Imported Successfully!"
+                notice: "CSV imported successfully."
+  else
+    redirect_to instruments_path,
+                alert: "Please select a CSV file."
   end
+end
 
   private
 

@@ -1,71 +1,58 @@
-<h1 class="mb-4">SPD Instrument Catalogue</h1>
-
-<div class="row mb-4">
-
-  <div class="col-md-6">
-
-    <%= form_with url: instruments_path,
-                  method: :get,
-                  local: true do |form| %>
-
-      <div class="input-group">
-
-        <%= form.text_field :search,
-            value: params[:search],
-            placeholder: "Search...",
-            class: "form-control" %>
-
-        <%= form.submit "Search",
-            class: "btn btn-dark" %>
-
-      </div>
-
-    <% end %>
-
-  </div>
-
-  <div class="col-md-6 text-end">
 
     <%= link_to "New Instrument",
         new_instrument_path,
         class: "btn btn-primary" %>
+<h1 class="mb-4">Instruments</h1>
 
-    <% if current_user.admin? %>
+<div class="mb-4">
 
-      <%= link_to "Export CSV",
-          export_instruments_path,
-          class: "btn btn-success" %>
+  <%= form_with url: instruments_path,
+                method: :get,
+                local: true do |form| %>
 
-    <% end %>
+    <div class="row g-2">
 
-  </div>
+      <div class="col-md-6">
+        <%= form.text_field :search,
+              value: params[:search],
+              class: "form-control",
+              placeholder: "Search instruments..." %>
+      </div>
+
+      <div class="col-md-2">
+        <%= form.submit "Search",
+              class: "btn btn-secondary w-100" %>
+      </div>
+
+    </div>
+
+  <% end %>
 
 </div>
+
 <% if current_user.admin? %>
 
   <div class="card p-3 mb-4">
 
+    <h5 class="mb-3">Import Instruments CSV</h5>
+
     <%= form_with url: import_instruments_path,
+                  method: :post,
+                  multipart: true,
                   local: true,
-                  multipart: true do |form| %>
+                  data: { turbo: false } do |form| %>
 
-      <div class="row align-items-center">
+      <div class="row g-2">
 
-        <div class="col-md-8">
-
+        <div class="col-md-6">
           <%= form.file_field :file,
-              class: "form-control",
-              id: "csv_file_input" %>
-
+                class: "form-control",
+                accept: ".csv" %>
         </div>
 
-        <div class="col-md-4">
-
+        <div class="col-md-2">
           <%= form.submit "Import CSV",
-              class: "btn btn-secondary",
-              id: "import_button",
-              disabled: true %>
-
+                class: "btn btn-primary w-100" %>
         </div>
 
       </div>
@@ -202,15 +189,15 @@
                 class: "btn btn-sm btn-primary" %>
 
             <% if current_user.admin? %>
-
-              <%= link_to "Delete",
-                  instrument,
-                  data: {
-                    turbo_method: :delete,
-                    turbo_confirm: "Delete instrument?"
-                  },
-                  class: "btn btn-sm btn-danger" %>
-
+              <%= button_to "Delete",
+              instrument_path(instrument),
+              method: :delete,
+            class: "btn btn-danger btn-sm",
+            form: {
+            data: {
+            turbo_confirm: "Are you sure?"
+            }
+            } %>
             <% end %>
 
           </td>
