@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_17_140333) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_22_061032) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -51,7 +51,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_17_140333) do
     t.boolean "is_missing", default: false
     t.boolean "is_running_low", default: false
     t.string "location"
+    t.string "manufacturer"
     t.string "name"
+    t.string "product_number"
     t.text "sets_belonging_to"
     t.text "tips_to_clean"
     t.text "tips_to_test"

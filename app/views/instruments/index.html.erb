@@ -101,6 +101,8 @@
 
           <th>Image</th>
           <th>Name</th>
+          <th>Manufacturer</th>
+          <th>Product Number</th>
           <th>Category</th>
           <th>Type</th>
           <th>Location</th>
@@ -138,6 +140,13 @@
               <strong><%= instrument.name %></strong>
             </td>
 
+            <td>
+              <%= instrument.manufacturer %>
+            </td>
+
+            <td>
+              <%= instrument.product_number %>
+            </td>
             <!-- CATEGORY -->
 
             <td>

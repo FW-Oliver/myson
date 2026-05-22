@@ -137,6 +137,8 @@ class InstrumentsController < ApplicationController
         csv << [
           "name",
           "description",
+          "manufacturer",
+          "product_number",
           "category",
           "instrument_type",
           "location",
@@ -153,6 +155,8 @@ class InstrumentsController < ApplicationController
           csv << [
             instrument.name,
             instrument.description,
+            instrument.manufacturer,
+            instrument.product_number,
             instrument.category,
             instrument.instrument_type,
             instrument.location,
@@ -185,6 +189,8 @@ class InstrumentsController < ApplicationController
     params.require(:instrument).permit(
       :name,
       :description,
+      :manufacturer,
+      :product_number,
       :category,
       :instrument_type,
       :location,
