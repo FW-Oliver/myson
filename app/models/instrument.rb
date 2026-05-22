@@ -122,9 +122,14 @@ class Instrument < ApplicationRecord
           name: row["name"]
         )
 
-      instrument.update!(
-        row.to_hash
-      )
+instrument.assign_attributes(row.to_hash)
+
+instrument.manufacturer ||= "Unknown"
+instrument.product_number ||= "Unknown"
+instrument.category ||= "Unknown"
+instrument.instrument_type ||= "Unknown"
+
+instrument.save!
     end
   end
 
