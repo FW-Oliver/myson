@@ -1,39 +1,38 @@
 class InstrumentsController < ApplicationController
-  before_action :set_instrument, only: %i[
-    show
-    edit
-    update
-    destroy
-  ]
 
-  before_action :require_admin,
-                only: %i[
-                  destroy
-                  import
-                  export
+  before_action :authenticate_user!
+
+  before_action :set_instrument,
+                only: [
+                  :show,
+                  :edit,
+                  :update,
+                  :destroy
                 ]
 
   def index
+
     @instruments = Instrument.all
 
     if params[:search].present?
-      @instruments = @instruments.where(
-        "name LIKE :q OR
-         category LIKE :q OR
-         instrument_type LIKE :q OR
-         location LIKE :q",
-        q: "%#{params[:search]}%"
-      )
+
+      search = "%#{params[:search]}%"
+
+      @instruments =
+        @instruments.where(
+          "name LIKE ? OR
+           category LIKE ? OR
+           instrument_type LIKE ? OR
+           location LIKE ?",
+          search,
+          search,
+          search,
+          search
+        )
     end
 
-    sort_column = %w[
-      name
-      category
-      instrument_type
-      location
-    ].include?(params[:sort]) ? params[:sort] : "name"
-
-    @instruments = @instruments.order(sort_column)
+    @instruments =
+      @instruments.order(:name)
   end
 
   def show
@@ -47,104 +46,155 @@ class InstrumentsController < ApplicationController
   end
 
   def create
-    @instrument = Instrument.new(instrument_params)
+
+    @instrument =
+      Instrument.new(instrument_params)
 
     if @instrument.save
+
       redirect_to @instrument,
                   notice: "Instrument created successfully."
+
     else
-      render :new, status: :unprocessable_entity
+
+      render :new,
+             status: :unprocessable_entity
+
     end
   end
 
   def update
+
     if @instrument.update(instrument_params)
+
       redirect_to @instrument,
                   notice: "Instrument updated successfully."
+
     else
-      render :edit, status: :unprocessable_entity
+
+      render :edit,
+             status: :unprocessable_entity
+
     end
   end
 
   def destroy
+
+    unless current_user.admin?
+
+      redirect_to instruments_path,
+                  alert: "Not authorized."
+
+      return
+    end
+
     @instrument.destroy
 
     redirect_to instruments_path,
                 notice: "Instrument deleted successfully."
   end
 
-def export
-  @instruments = Instrument.all
+  def import
 
-  csv_data = CSV.generate(headers: true) do |csv|
-    csv << [
-      "name",
-      "description",
-      "category",
-      "type",
-      "location",
-      "alternative_instruments",
-      "sets_belonging_to",
-      "tips_to_test",
-      "tips_to_clean",
-      "is_running_low",
-      "is_missing"
-    ]
+    unless current_user.admin?
 
-    @instruments.each do |instrument|
-      csv << [
-        instrument.name,
-        instrument.description,
-        instrument.category,
-        instrument.instrument_type,
-        instrument.location,
-        instrument.alternative_instruments,
-        instrument.sets_belonging_to,
-        instrument.tips_to_test,
-        instrument.tips_to_clean,
-        instrument.is_running_low,
-        instrument.is_missing
-      ]
+      redirect_to instruments_path,
+                  alert: "Not authorized."
+
+      return
+    end
+
+    if params[:file].present?
+
+      Instrument.import(params[:file])
+
+      redirect_to instruments_path,
+                  notice: "CSV imported successfully."
+
+    else
+
+      redirect_to instruments_path,
+                  alert: "Please select a CSV file."
+
     end
   end
 
-  send_data csv_data,
-            filename: "instruments-#{Date.today}.csv",
-            type: "text/csv"
-end
+  def export
 
-def import
-  if params[:file].present?
-    Instrument.import(params[:file])
+    unless current_user.admin?
 
-    redirect_to instruments_path,
-                notice: "CSV imported successfully."
-  else
-    redirect_to instruments_path,
-                alert: "Please select a CSV file."
+      redirect_to instruments_path,
+                  alert: "Not authorized."
+
+      return
+    end
+
+    @instruments = Instrument.all
+
+    csv_data =
+      CSV.generate(headers: true) do |csv|
+
+        csv << [
+          "name",
+          "description",
+          "category",
+          "instrument_type",
+          "location",
+          "alternative_instruments",
+          "sets_belonging_to",
+          "tips_to_test",
+          "tips_to_clean",
+          "is_running_low",
+          "is_missing"
+        ]
+
+        @instruments.each do |instrument|
+
+          csv << [
+            instrument.name,
+            instrument.description,
+            instrument.category,
+            instrument.instrument_type,
+            instrument.location,
+            instrument.alternative_instruments,
+            instrument.sets_belonging_to,
+            instrument.tips_to_test,
+            instrument.tips_to_clean,
+            instrument.is_running_low,
+            instrument.is_missing
+          ]
+        end
+      end
+
+    send_data csv_data,
+              filename:
+                "instruments-#{Date.today}.csv",
+              type: "text/csv"
   end
-end
 
   private
 
   def set_instrument
-    @instrument = Instrument.find(params[:id])
+
+    @instrument =
+      Instrument.find(params[:id])
   end
 
   def instrument_params
+
     params.require(:instrument).permit(
       :name,
       :description,
-      :image,
-      :instrument_type,
       :category,
+      :instrument_type,
+      :location,
       :alternative_instruments,
       :sets_belonging_to,
       :tips_to_test,
       :tips_to_clean,
-      :location,
       :is_running_low,
-      :is_missing
+      :is_missing,
+      :image
     )
   end
 end

@@ -30,40 +30,60 @@
             class: "form-control" %>
       </div>
 
+<div data-controller="instrument-types">
+<div class="mb-3">
 
-      <div data-controller="category">
+  <%= form.label :category,
+        class: "form-label" %>
 
-      <div class="mb-3">
+  <%= form.select :category,
+        Instrument::CATEGORIES,
+        { prompt: "Select Category" },
+        class: "form-select" %>
 
-      <%= form.label :category %>
+</div>
 
-      <%= form.select :category,
-          Instrument::CATEGORIES,
-          { prompt: "Select Category" },
-          {
-            class: "form-select",
-            data: {
-              category_target: "category",
-              action: "change->category#updateTypes",
-              mappings: Instrument::CATEGORY_TYPES.to_json
-           }
-          } %>
+<div class="mb-3">
 
-      </div>
+  <%= form.label :instrument_type,
+        "Type",
+        class: "form-label" %>
 
-    <div class="mb-3">
+  <%= form.select :instrument_type,
+        Instrument::TYPES,
+        { prompt: "Select Type" },
+        class: "form-select" %>
 
-      <%= form.label :instrument_type %>
+</div>
 
-      <%= form.select :instrument_type,
-          [],
-          { prompt: "Select Type" },
-          {
-            class: "form-select",
-            data: {
-              category_target: "type"
-            }
-          } %>
+  </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
     </div>
 
     </div>
