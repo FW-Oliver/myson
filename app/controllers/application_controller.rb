@@ -7,3 +7,5 @@ class ApplicationController < ActionController::Base
     end
   end
 end
+
+include Pagy::Backend

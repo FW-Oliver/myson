@@ -31,9 +31,11 @@ class InstrumentsController < ApplicationController
         )
     end
 
-    @instruments =
-      @instruments.order(:name)
-  end
+@pagy, @instruments =
+  pagy(
+    @instruments.order(:name),
+    limit: 50
+  )
 
   def show
   end
