@@ -73,10 +73,45 @@ class InstrumentsController < ApplicationController
                 notice: "Instrument deleted successfully."
   end
 
-  def export
-    send_data Instrument.to_csv,
-              filename: "instruments-#{Date.today}.csv"
+def export
+  @instruments = Instrument.all
+
+  csv_data = CSV.generate(headers: true) do |csv|
+    csv << [
+      "name",
+      "description",
+      "category",
+      "type",
+      "location",
+      "alternative_instruments",
+      "sets_belonging_to",
+      "tips_to_test",
+      "tips_to_clean",
+      "is_running_low",
+      "is_missing"
+    ]
+
+    @instruments.each do |instrument|
+      csv << [
+        instrument.name,
+        instrument.description,
+        instrument.category,
+        instrument.instrument_type,
+        instrument.location,
+        instrument.alternative_instruments,
+        instrument.sets_belonging_to,
+        instrument.tips_to_test,
+        instrument.tips_to_clean,
+        instrument.is_running_low,
+        instrument.is_missing
+      ]
+    end
   end
+
+  send_data csv_data,
+            filename: "instruments-#{Date.today}.csv",
+            type: "text/csv"
+end
 
 def import
   if params[:file].present?
