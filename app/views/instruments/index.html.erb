@@ -90,16 +90,14 @@
   <% end %>
 
   <!-- TABLE -->
-<%== pagy_bootstrap_nav(@pagy) %>
-  <div class="table-responsive">
 
+  <div class="table-responsive">
+    <%= paginate @instruments %>
     <table class="table table-bordered table-hover align-middle">
 
       <thead class="table-dark">
 
         <tr>
-
-          <th>Image</th>
           <th>Name</th>
           <th>Manufacturer</th>
           <th>Product Number</th>
@@ -118,23 +116,6 @@
         <% @instruments.each do |instrument| %>
 
           <tr class="<%= 'table-danger' if instrument.is_missing %>">
-
-            <!-- IMAGE -->
-
-            <td width="100">
-
-              <% if instrument.respond_to?(:image) &&
-                    instrument.image.attached? %>
-
-                <%= image_tag instrument.image,
-                      width: 80,
-                      class: "img-thumbnail" %>
-
-              <% end %>
-
-            </td>
-
-            <!-- NAME -->
 
             <td>
               <strong><%= instrument.name %></strong>
@@ -238,9 +219,9 @@
         <% end %>
 
       </tbody>
-<%== pagy_bootstrap_nav(@pagy) %>
-    </table>
 
+    </table>
+    <%= paginate @instruments %>
   </div>
 
 </div>

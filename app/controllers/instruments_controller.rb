@@ -21,9 +21,13 @@ class InstrumentsController < ApplicationController
       @instruments =
         @instruments.where(
           "name LIKE ? OR
+           manufacturer LIKE ? OR
+           product_number LIKE ? OR
            category LIKE ? OR
            instrument_type LIKE ? OR
            location LIKE ?",
+          search,
+          search,
           search,
           search,
           search,
@@ -31,11 +35,12 @@ class InstrumentsController < ApplicationController
         )
     end
 
-@pagy, @instruments =
-  pagy(
-    @instruments.order(:name),
-    limit: 50
-  )
+    @instruments =
+      @instruments
+        .order(:name)
+        .page(params[:page])
+        .per(50)
+  end
 
   def show
   end
