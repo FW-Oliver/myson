@@ -50,12 +50,23 @@
               <% end %>
 
             </span>
-            <% if current_user.admin? %>
-              <%= link_to "Users",
-                users_path,
-                class: "btn btn-outline-light btn-sm me-2" %>
-            <% end %>
 
+
+  <span class="text-white me-3">
+    <% if current_user.admin? %>
+
+      <% if controller_name == "users" %>
+
+      <%= link_to "Instruments",
+          instruments_path,
+          class: "btn btn-outline-light" %>
+      <% else %>
+      <%= link_to "Users",
+          users_path,
+          class: "btn btn-outline-light" %>
+      <% end %>
+    <% end %>
+   </span>
             <%= button_to "Logout",
                 destroy_user_session_path,
                 method: :delete,
